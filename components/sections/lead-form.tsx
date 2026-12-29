@@ -110,32 +110,34 @@ export function LeadForm({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className="shell grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 xl:gap-24">
+    <div className="shell grid gap-9 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 xl:gap-20">
       <div className="lg:sticky lg:top-28 lg:self-start">{children}</div>
 
-      <div className="relative bg-paper max-sm:-mx-3 lg:min-h-[44rem]">
+      <div className="relative overflow-hidden rounded-2xl bg-white text-navy shadow-float max-sm:-mx-2 lg:min-h-[39rem]">
         {/* One segment per step. */}
-        <ol aria-label="Form progress" className="grid grid-cols-3 border-b border-forest/25">
+        <ol aria-label="Form progress" className="grid grid-cols-3 gap-2 px-5 pt-5 sm:gap-3 sm:px-10 sm:pt-8">
           {steps.map((s, i) => (
-            <li key={s.title} aria-current={i === step && !sent ? "step" : undefined} className="relative border-forest/25 px-3 py-4 not-first:border-l sm:px-6">
-              <span aria-hidden className={`absolute inset-x-0 -bottom-px h-1 origin-left bg-terra transition-transform duration-500 ease-out ${i <= step || sent ? "" : "scale-x-0"}`} />
-              <span className={`flex items-center gap-2 text-[14px] leading-tight sm:text-[15px] ${i === step ? "font-semibold" : "text-moss"}`}>
-                {(i < step || sent) && <Check className="size-4 shrink-0 max-sm:hidden" strokeWidth={2.25} aria-label="Done" />}
+            <li key={s.title} aria-current={i === step && !sent ? "step" : undefined} className="min-w-0">
+              <span aria-hidden className="block h-1.5 overflow-hidden rounded-full bg-surface">
+                <span className={`block h-full origin-left rounded-full bg-bright transition-transform duration-500 ease-out ${i <= step || sent ? "" : "scale-x-0"}`} />
+              </span>
+              <span className={`mt-2.5 flex items-center gap-1.5 text-[13px] leading-tight font-medium sm:text-[14px] ${i === step && !sent ? "" : "text-body"}`}>
+                {(i < step || sent) && <Check className="size-4 shrink-0 text-action max-sm:hidden" strokeWidth={2.5} aria-label="Done" />}
                 {s.title}
               </span>
             </li>
           ))}
         </ol>
-        <div className="p-5 pt-8 sm:p-10 lg:p-12">
+        <div className="p-5 pt-7 sm:p-10 sm:pt-8">
         {result.kind === "sent" ? (
           <m.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="py-6 sm:py-12">
-            <span aria-hidden className="grid size-14 place-items-center bg-sage">
+            <span aria-hidden className="grid size-14 place-items-center rounded-full bg-action text-white">
               <Check className="size-7" strokeWidth={2.75} />
             </span>
             <h3 ref={heading} tabIndex={-1} className="h2 mt-7 outline-none">
               {result.delivered ? "Your request is in." : "Test submission accepted."}
             </h3>
-            <p className="lede mt-4 text-moss">
+            <p className="lede mt-4 text-body">
               {result.delivered
                 ? "Thanks for telling us about your roofing business. We'll review your answers and reach out using the contact details you gave us."
                 : "This site is running in development mode without a lead destination, so nothing was delivered. Set LEAD_WEBHOOK_URL to receive real leads."}
@@ -143,12 +145,12 @@ export function LeadForm({ children }: { children: ReactNode }) {
           </m.div>
         ) : (
           <>
-            <h3 className="h3 text-[1.75rem]">Get Your Free Roofing Growth Plan</h3>
-            <p className="mt-2 text-moss">Tell us a little about your business. We&apos;ll take it from there.</p>
+            <h3 className="h3 text-[1.625rem]">Get Your Free Roofing Growth Plan</h3>
+            <p className="mt-1.5 text-body">Three quick steps.</p>
 
             <form
               noValidate
-              className="mt-8"
+              className="mt-6"
               onSubmit={(e) => {
                 if (step === LAST) return void handleSubmit(submit, () => setStep(firstBadStep(errors)))(e);
                 e.preventDefault();
@@ -191,7 +193,7 @@ export function LeadForm({ children }: { children: ReactNode }) {
                 )}
                 {step === LAST && (
                   <div>
-                    <label htmlFor="challenge" className="block text-[15px] font-semibold text-pretty">
+                    <label htmlFor="challenge" className="block text-[14px] font-semibold text-pretty">
                       What&apos;s your biggest challenge when it comes to converting roofing leads? <Optional />
                     </label>
                     <textarea
@@ -210,32 +212,30 @@ export function LeadForm({ children }: { children: ReactNode }) {
 
               <div role="alert">
                 {result.kind === "error" && (
-                  <p className="mt-6 flex gap-3 border-l-4 border-terra bg-ivory p-4 text-[15px] leading-snug">
-                    <CircleAlert className="mt-px size-5 shrink-0" aria-hidden />
+                  <p className="mt-6 flex gap-3 rounded-lg border border-danger/40 bg-[#fdf3f2] p-4 text-[15px] leading-snug">
+                    <CircleAlert className="mt-px size-5 shrink-0 text-danger" aria-hidden />
                     {result.message}
                   </p>
                 )}
               </div>
 
-              <div className="mt-9 flex flex-col-reverse gap-3 sm:flex-row">
+              <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row">
                 {step > 0 && (
-                  <button type="button" disabled={isSubmitting} onClick={() => go(step - 1)} className="min-h-13 border border-forest/40 px-7 font-semibold transition-colors hover:border-forest hover:bg-ivory disabled:opacity-50">
+                  <button type="button" disabled={isSubmitting} onClick={() => go(step - 1)} className="btn btn-quiet">
                     Previous
                   </button>
                 )}
                 <button type="submit" disabled={isSubmitting} className="btn flex-1">
-                  <span className="label">{step < LAST ? "Continue" : isSubmitting ? "Sending" : "Get My Free Growth Plan"}</span>
-                  <span className="end" aria-hidden>
-                    {isSubmitting ? <LoaderCircle className="size-5 animate-spin" /> : <ArrowRight className="size-5" strokeWidth={1.75} />}
-                  </span>
+                  {step < LAST ? "Continue" : isSubmitting ? "Sending" : "Get My Free Growth Plan"}
+                  {isSubmitting ? <LoaderCircle className="size-[1.125rem] animate-spin" aria-hidden /> : <ArrowRight className="size-[1.125rem]" strokeWidth={2.25} aria-hidden />}
                 </button>
               </div>
             </form>
-            <div className="mt-8 space-y-2 border-t border-forest/20 pt-5 text-[14px] leading-relaxed text-pretty text-moss">
-              <p>No obligation. No complicated process. Just a better understanding of how to turn more roofing inquiries into real opportunities.</p>
+            <div className="mt-6 space-y-1 text-[13px] leading-relaxed text-pretty text-body">
+              <p>No obligation. No complicated process.</p>
               <p>
                 We use these details to prepare your growth plan and contact you about it. Read our{" "}
-                <Link href="/privacy-policy" className="font-medium text-forest underline underline-offset-2">
+                <Link href="/privacy-policy" className="font-medium text-navy underline underline-offset-2">
                   Privacy Policy
                 </Link>
                 .
@@ -255,7 +255,7 @@ function firstBadStep(errors: FieldErrors<Draft>) {
 }
 
 const control_ =
-  "block w-full border-b-2 border-moss bg-ivory px-4 text-[17px] transition-[border-color,box-shadow] outline-none hover:border-forest focus:border-terra focus:shadow-[0_0_0_2px_var(--color-terra)] aria-invalid:border-[#9c2f16]";
+  "block w-full rounded-lg border border-edge bg-white px-3.5 text-[16px] transition-[border-color,box-shadow] outline-none hover:border-blue focus:border-bright focus:shadow-[0_0_0_3px_rgb(54_120_232/0.25)] aria-invalid:border-danger";
 
 type FieldProps = { name: Name; register: (name: Name) => UseFormRegisterReturn; errors: FieldErrors<Draft> };
 
@@ -263,10 +263,10 @@ function Field({ name, label, optional, register, errors, className = "", ...inp
   const message = errors[name]?.message;
   return (
     <div className={className}>
-      <label htmlFor={name} className="block text-[15px] font-semibold">
+      <label htmlFor={name} className="block text-[14px] font-semibold">
         {label} {optional && <Optional />}
       </label>
-      <input id={name} type="text" {...input} required={!optional} aria-invalid={Boolean(message)} aria-describedby={message ? `${name}-error` : undefined} {...register(name)} className={`${control_} mt-2 h-13`} />
+      <input id={name} type="text" {...input} required={!optional} aria-invalid={Boolean(message)} aria-describedby={message ? `${name}-error` : undefined} {...register(name)} className={`${control_} mt-1.5 h-12`} />
       <FieldError id={`${name}-error`} message={message} />
     </div>
   );
@@ -276,12 +276,12 @@ function Choices({ name, legend, options, register, errors }: FieldProps & { leg
   const message = errors[name]?.message;
   return (
     <fieldset aria-describedby={message ? `${name}-error` : undefined}>
-      <legend className="text-[15px] font-semibold text-pretty">{legend}</legend>
+      <legend className="text-[14px] font-semibold text-pretty">{legend}</legend>
       <div className="mt-3 flex flex-wrap gap-2">
         {options.map((o) => (
           <label
             key={o}
-            className="flex min-h-12 cursor-pointer items-center border border-moss px-4 text-[15px] transition-colors hover:border-forest hover:bg-ivory has-checked:border-forest has-checked:bg-forest has-checked:text-ivory has-focus-visible:shadow-[0_0_0_3px_var(--color-terra)]"
+            className="flex min-h-11 cursor-pointer items-center rounded-lg border border-edge px-4 text-[15px] font-medium transition-colors hover:border-blue hover:bg-surface has-checked:border-action has-checked:bg-action has-checked:text-white has-focus-visible:shadow-[0_0_0_3px_rgb(54_120_232/0.4)]"
           >
             <input type="radio" value={o} required {...register(name)} className="sr-only" />
             {o}
@@ -295,10 +295,10 @@ function Choices({ name, legend, options, register, errors }: FieldProps & { leg
 
 function FieldError({ id, message }: { id: string; message?: string }) {
   return message ? (
-    <p id={id} role="alert" className="mt-1.5 text-sm font-medium text-[#9c2f16]">
+    <p id={id} role="alert" className="mt-1.5 text-sm font-medium text-danger">
       {message}
     </p>
   ) : null;
 }
 
-const Optional = () => <span className="font-normal text-moss">(optional)</span>;
+const Optional = () => <span className="font-normal text-body">(optional)</span>;

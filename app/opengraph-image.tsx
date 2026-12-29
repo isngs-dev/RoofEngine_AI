@@ -8,14 +8,14 @@ export const contentType = "image/png";
 export default function OpengraphImage() {
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", background: "#F3F0E8", color: "#202A27" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", background: "#FFFFFF", color: "#102A56" }}>
         <div style={{ width: 800, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 72 }}>
           <div style={{ fontSize: 32 }}>{site.name}</div>
-          <div style={{ fontSize: 80, lineHeight: 1.05, letterSpacing: -2.5 }}>Stop Paying for Leads You Never Convert.</div>
+          <div style={{ fontSize: 78, fontWeight: 700, lineHeight: 1.08, letterSpacing: -2.5 }}>Stop Paying for Leads You Never Convert.</div>
         </div>
-        <div style={{ width: 400, display: "flex", flexDirection: "column", justifyContent: "flex-end", background: "#202A27", color: "#F3F0E8", fontSize: 28 }}>
+        <div style={{ width: 400, display: "flex", flexDirection: "column", justifyContent: "flex-end", background: "#081A36", color: "#FFFFFF", fontSize: 28 }}>
           {["Inquiry", "AI reply", "Details", "Follow-up", "Inspection"].map((s, i) => (
-            <div key={s} style={{ display: "flex", padding: "26px 40px", borderTop: "1px solid #4a5551", background: i === 4 ? "#B96D48" : "#202A27" }}>{s}</div>
+            <div key={s} style={{ display: "flex", padding: "26px 40px", borderTop: "1px solid #24406f", background: i === 4 ? "#2C6BDB" : "#081A36" }}>{s}</div>
           ))}
         </div>
       </div>

@@ -9,10 +9,8 @@ import { FORM_HREF } from "@/lib/site";
 export function Cta({ children = "Get My Free Roofing Growth Plan", location, className = "", onClick }: { children?: string; location: string; className?: string; onClick?: () => void }) {
   return (
     <a href={FORM_HREF} data-cta={location} className={`btn ${className}`} onClick={onClick}>
-      <span className="label">{children}</span>
-      <span className="end" aria-hidden>
-        <ArrowRight className="size-5" strokeWidth={1.75} />
-      </span>
+      {children}
+      <ArrowRight className="size-[1.125rem] shrink-0" strokeWidth={2.25} aria-hidden />
     </a>
   );
 }

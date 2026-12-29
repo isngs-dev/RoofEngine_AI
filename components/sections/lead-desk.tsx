@@ -1,12 +1,20 @@
 "use client";
 
-import { Pause, Play } from "lucide-react";
+import { BellRing, CalendarCheck, Check, MessagesSquare, Pause, Play, Send, UserRoundPlus } from "lucide-react";
 import { useRef, useState } from "react";
 import { useAutoplay } from "../ui/motion";
-import { Bubble, Dot, leads, pipeline } from "../ui/product";
+import { Avatar, Bubble, leads, Pill, pipeline, type Tone } from "../ui/product";
 
 const LAST = pipeline.length - 1;
-const labels = ["New inquiry", "AI replied", "Details in", "Followed up", "Booked"];
+const labels = ["New", "AI replied", "Details in", "Followed up", "Booked"];
+const tone = (at: number): Tone => (at === LAST ? "done" : at === 0 ? "alert" : "busy");
+const notices = [
+  { title: "New inquiry", Icon: UserRoundPlus },
+  { title: "AI Sales Assistant replied", Icon: MessagesSquare },
+  { title: "Project details captured", Icon: Check },
+  { title: "Follow-up sent", Icon: Send },
+  { title: "Inspection booked", Icon: CalendarCheck },
+];
 
 /** A working lead desk on sample data. It opens mid-conversation, then replays the lead from inquiry to booking until the visitor takes over. */
 export function LeadDesk() {
@@ -15,101 +23,128 @@ export function LeadDesk() {
   const { index: stage, choose, paused, setPaused, playing, reduced } = useAutoplay(ref, pipeline.length, 3400, 2);
   const lead = leads[open];
   const booked = stage === LAST;
+  const typing = !booked && lead.thread[stage].from === "homeowner";
+  const { title, Icon } = notices[stage];
 
   return (
-    <div ref={ref} role="group" aria-label="Interactive lead desk with sample data" className="flex min-w-0 flex-col border-l border-forest/20 bg-paper max-lg:-ml-[clamp(1.25rem,4vw,3.5rem)] max-lg:border-t max-lg:border-l-0">
-      <div className="flex min-h-12 items-center justify-between gap-4 border-b border-forest/20 px-5">
-        <p className="font-display text-[15px] font-medium">Lead desk</p>
-        <p className="meta flex items-center gap-2 text-moss">
-          <Dot tone="hot" live={playing} /> AI Sales Assistant on
-        </p>
-      </div>
+    <div ref={ref} role="group" aria-label="Interactive lead desk with sample data" className="relative min-w-0">
+      <div className="panel overflow-hidden shadow-float">
+        <div className="flex items-center gap-2 py-2 pr-2 pl-4 sm:pl-5">
+          <p className="font-semibold">Lead desk</p>
+          <p className="meta ml-auto flex items-center gap-2 text-body">
+            <span aria-hidden className={`size-2 rounded-full bg-bright ${playing ? "animate-dot" : ""}`} /> AI Sales Assistant on
+          </p>
+          {!reduced && (
+            <button type="button" onClick={() => setPaused(!paused)} aria-label={paused ? "Play demo" : "Pause demo"} className="grid size-9 shrink-0 place-items-center rounded-lg text-body transition-colors hover:bg-surface hover:text-navy">
+              {paused ? <Play className="size-4" /> : <Pause className="size-4" />}
+            </button>
+          )}
+        </div>
 
-      <div className="grid flex-1 grid-rows-[auto_1fr] xl:grid-cols-[13.5rem_minmax(0,1fr)] xl:grid-rows-1">
-        {/* Queue */}
-        <ul className="flex border-forest/20 max-xl:border-b xl:flex-col xl:border-r">
-          {leads.map((l, i) => {
-            const at = i === open ? stage : l.at;
-            return (
-              <li key={l.name} className="min-w-0 flex-1 border-forest/20 not-last:border-r xl:flex-none xl:border-r-0! xl:border-b">
-                <button
-                  type="button"
-                  aria-pressed={i === open}
-                  onClick={() => {
-                    setOpen(i);
-                    choose(l.at);
-                  }}
-                  className={`relative block w-full px-3 py-3.5 text-left transition-colors sm:px-5 sm:py-4 ${i === open ? "bg-ivory" : "hover:bg-ivory/60"}`}
-                >
-                  <span aria-hidden className={`absolute inset-y-0 left-0 w-[3px] bg-terra transition-transform duration-300 ${i === open ? "" : "scale-y-0"}`} />
-                  <span className="block truncate text-[14px] font-semibold">{l.name}</span>
-                  <span className="mt-0.5 block truncate text-[13px] text-moss max-sm:hidden">{l.job}</span>
-                  <span className="meta mt-2 flex items-center gap-2 text-moss">
-                    <Dot tone={at === 0 ? "hot" : at === LAST ? "sage" : "idle"} />
-                    <span className="truncate">{labels[at]}</span>
+        {/* Pipeline */}
+        <div className="border-b border-line px-4 pb-1 sm:px-5">
+          <ol className="grid grid-cols-5 gap-1 sm:gap-1.5">
+            {pipeline.map((p, i) => (
+              <li key={p} className="min-w-0">
+                <button type="button" aria-current={i === stage ? "step" : undefined} aria-label={`Show stage ${i + 1}: ${p}`} onClick={() => choose(i)} className="group block min-h-11 w-full text-left">
+                  <span aria-hidden className="block h-1.5 overflow-hidden rounded-full bg-surface transition-colors group-hover:bg-line">
+                    <span className={`block h-full origin-left rounded-full bg-bright transition-transform duration-500 ease-out ${i <= stage ? "" : "scale-x-0"}`} />
                   </span>
+                  <span className={`mt-2 block truncate text-[11px] font-medium sm:text-[13px] ${i === stage ? "text-navy" : "text-body"}`}>{p}</span>
                 </button>
               </li>
-            );
-          })}
-          <li className="mt-auto px-5 py-4 max-xl:hidden">
-            <p className="meta text-moss">Next inspection</p>
-            <p className="mt-1 text-[14px] leading-snug font-semibold">{leads[2].slot}</p>
-            <p className="text-[13px] text-moss">{leads[2].name}</p>
-          </li>
-        </ul>
-
-        <div className="grid min-w-0 sm:grid-cols-[minmax(0,1fr)_12.5rem] xl:grid-cols-[minmax(0,1fr)_14rem]">
-          {/* Conversation. New messages push older ones up, so the page itself never moves. */}
-          <div key={open} className="flex h-[24rem] flex-col sm:h-[28rem] lg:h-auto lg:min-h-[29rem]">
-            <p className="flex items-baseline justify-between gap-4 border-b border-stone px-5 py-3">
-              <span className="truncate font-display text-xl tracking-tight">{lead.name}</span>
-              <span className="shrink-0 text-[13px] text-moss">{lead.job}</span>
-            </p>
-            <div className="flex min-h-0 flex-1 flex-col justify-end gap-3.5 overflow-hidden px-5 pb-5">
-            {lead.thread.slice(0, stage + 1).map((msg) => (
-              <Bubble key={msg.text} from={msg.from} time={msg.time} className="animate-rise shrink-0">
-                {msg.text}
-              </Bubble>
             ))}
-            </div>
-          </div>
+          </ol>
+        </div>
 
-          {/* Record. Fields fill in as the conversation gives them up. */}
-          <dl className="grid grid-cols-2 border-forest/20 max-sm:border-t sm:flex sm:flex-col sm:border-l">
-            {[["Source", lead.source, 0], ["Area", lead.area, 0], ...lead.details.map(([k, v]) => [k, v, 2])].map(([k, v, from]) => (
-              <div key={k} className="min-w-0 border-b border-stone px-5 py-2.5 max-sm:[&:nth-child(5)]:hidden sm:py-3">
-                <dt className="meta text-moss">{k}</dt>
-                <dd className={`mt-0.5 min-h-5 text-[14px] leading-5 font-semibold transition-opacity duration-500 max-sm:truncate ${stage >= Number(from) ? "" : "opacity-0"}`}>{v}</dd>
+        <div className="grid xl:grid-cols-[12.5rem_minmax(0,1fr)]">
+          {/* Queue */}
+          <ul className="grid grid-cols-3 gap-1.5 bg-mist p-2 max-xl:border-b max-xl:border-line xl:flex xl:flex-col xl:border-r xl:border-line">
+            {leads.map((l, i) => {
+              const at = i === open ? stage : l.at;
+              return (
+                <li key={l.name} className="min-w-0">
+                  <button
+                    type="button"
+                    aria-pressed={i === open}
+                    onClick={() => {
+                      setOpen(i);
+                      choose(l.at);
+                    }}
+                    className={`block w-full rounded-lg px-2 py-2.5 text-left transition-[background-color,box-shadow] duration-200 xl:px-3 ${i === open ? "bg-white shadow-soft ring-1 ring-line" : "hover:bg-surface"}`}
+                  >
+                    <span className="block truncate text-[13px] font-semibold tracking-tight sm:text-[14px]">{l.name}</span>
+                    <span className="mt-0.5 block truncate text-[13px] text-body max-sm:hidden">{l.job}</span>
+                    <Pill tone={tone(at)} className="mt-2 max-w-full">
+                      {labels[at]}
+                    </Pill>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+
+          <div className="grid min-w-0 sm:grid-cols-[minmax(0,1fr)_12rem]">
+            {/* Conversation. It fills from the top, and once full, new messages push older ones up. */}
+            <div key={open} className="flex h-[24rem] flex-col sm:h-[28.5rem]">
+              <p className="flex items-center gap-3 border-b border-line px-4 py-2.5">
+                <Avatar name={lead.name} />
+                <span className="min-w-0 truncate text-[14px] font-semibold">{lead.name}</span>
+                <span className="ml-auto shrink-0 text-[13px] text-body">{lead.job}</span>
+              </p>
+              <div className="flex min-h-0 flex-1 flex-col justify-end gap-3 overflow-hidden px-4 py-4">
+                {lead.thread.slice(0, stage + 1).map((msg, i) => (
+                  <Bubble key={msg.text} from={msg.from} time={msg.time} className={`shrink-0 animate-rise ${i === stage ? "mb-auto" : ""}`}>
+                    {msg.text}
+                  </Bubble>
+                ))}
               </div>
-            ))}
-            <div className={`col-span-full px-5 py-3.5 transition-colors duration-500 sm:mt-auto sm:border-t sm:border-stone sm:py-5 ${booked ? "bg-sage" : ""}`}>
-              <dt className={`meta ${booked ? "" : "text-moss"}`}>Inspection</dt>
-              <dd className="mt-0.5 font-display text-lg font-medium">{booked ? lead.slot : stage === 3 ? "Offering times" : "Not set"}</dd>
+              <p className="mx-4 mb-4 flex min-h-10 items-center gap-2 rounded-lg border border-line px-3 text-[13px] text-body">
+                {typing && (
+                  <span aria-hidden className="flex gap-1">
+                    {[0, 1, 2].map((d) => (
+                      <span key={d} className="size-1.5 animate-dot rounded-full bg-bright" style={{ animationDelay: `${d * 200}ms` }} />
+                    ))}
+                  </span>
+                )}
+                {booked ? "Conversation complete" : typing ? "AI is writing a reply" : "Waiting for homeowner"}
+              </p>
             </div>
-          </dl>
+
+            {/* Record. Fields fill in as the conversation gives them up. */}
+            <dl className="grid grid-cols-2 content-start gap-x-4 border-line p-4 max-sm:border-t sm:flex sm:flex-col sm:border-l">
+              {[["Source", lead.source, 0], ["Area", lead.area, 0], ...lead.details.map(([k, v]) => [k, v, 2])].map(([k, v, from]) => (
+                <div key={k} className="min-w-0 pb-3 max-sm:[&:nth-child(5)]:hidden sm:pb-3.5">
+                  <dt className="text-[12px] text-body">{k}</dt>
+                  <dd className={`mt-0.5 min-h-5 truncate text-[14px] leading-5 font-medium transition-opacity duration-500 ${stage >= Number(from) ? "" : "opacity-0"}`}>{v}</dd>
+                </div>
+              ))}
+              <div className={`col-span-full rounded-lg px-3 py-3 transition-colors duration-500 sm:mt-auto ${booked ? "bg-action text-white" : "bg-surface"}`}>
+                <dt className={`text-[12px] ${booked ? "" : "text-body"}`}>Inspection</dt>
+                <dd className="mt-0.5 text-[15px] font-semibold">{booked ? lead.slot : stage === 3 ? "Offering times" : "Not set"}</dd>
+              </div>
+            </dl>
+          </div>
         </div>
       </div>
 
-      {/* Pipeline */}
-      <div className="flex items-stretch border-t border-forest/20">
-        <ol className="grid flex-1 grid-cols-5">
-          {pipeline.map((p, i) => (
-            <li key={p}>
-              <button type="button" aria-current={i === stage ? "step" : undefined} aria-label={`Show stage ${i + 1}: ${p}`} onClick={() => choose(i)} className="group relative block min-h-13 w-full text-left sm:px-4">
-                <span aria-hidden className={`absolute inset-x-0 -top-px h-[3px] origin-left bg-terra transition-transform duration-500 ${i <= stage ? "" : "scale-x-0"}`} />
-                <span className={`meta block truncate max-sm:text-center max-sm:text-[11px] ${i === stage ? "text-forest" : "text-moss group-hover:text-forest"}`}>{p}</span>
-              </button>
-            </li>
-          ))}
-        </ol>
-        {!reduced && (
-          <button type="button" onClick={() => setPaused(!paused)} aria-label={paused ? "Play demo" : "Pause demo"} className="grid w-10 shrink-0 sm:w-12 place-items-center border-l border-forest/20 hover:bg-ivory">
-            {paused ? <Play className="size-4" strokeWidth={1.75} /> : <Pause className="size-4" strokeWidth={1.75} />}
-          </button>
-        )}
+      {/* The alert the roofer would get on their phone */}
+      <div aria-hidden className="absolute -bottom-7 left-6 max-xl:hidden xl:-left-8">
+        <div key={`${open}-${stage}`} className="panel flex animate-rise items-center gap-3 rounded-xl py-2.5 pr-5 pl-2.5 shadow-float">
+          <span className="relative grid size-9 place-items-center rounded-lg bg-navy text-white">
+            <span className="absolute -top-1 -right-1 size-3 rounded-full border-2 border-white bg-orange" />
+            <Icon className="size-[1.125rem]" />
+          </span>
+          <span>
+            <span className="block text-[14px] leading-tight font-semibold">{title}</span>
+            <span className="text-[13px] text-body">{booked ? `${lead.name}, ${lead.slot}` : lead.name}</span>
+          </span>
+        </div>
       </div>
-      <p className="border-t border-forest/20 bg-ivory px-5 py-2.5 text-[13px] text-moss">Sample data. Pick a lead or a stage to explore.</p>
+      <p className="mt-3 flex items-center justify-end gap-2 text-[13px] text-body">
+        <BellRing className="size-3.5 xl:hidden" aria-hidden />
+        <span className="xl:hidden">{title}.</span> Sample data
+      </p>
     </div>
   );
 }

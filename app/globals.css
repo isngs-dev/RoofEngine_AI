@@ -1,62 +1,72 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ivory: #f3f0e8;
-  --color-paper: #fbfaf6;
-  --color-forest: #202a27;
-  --color-pine: #2b3733;
-  --color-terra: #b96d48;
-  /* Terracotta sits under 4.5:1 as small text, so text uses a deeper tone on light and a lighter one on dark. */
-  --color-terra-ink: #96502f;
-  --color-terra-lit: #d9977a;
-  --color-sage: #a7b39c;
-  --color-stone: #d8cdbb;
-  --color-moss: #525d57;
+  --color-navy: #102a56;
+  --color-deep: #081a36;
+  --color-blue: #2456a6;
+  --color-bright: #3678e8;
+  /* White text on #3678e8 is 4.2:1. Filled controls use this hair-deeper tone to clear 4.5:1. */
+  --color-action: #2c6bdb;
+  /* Blue text on navy. */
+  --color-sky: #9cc0f7;
+  /* Attention accent: what is live, new or next. Never a section background. */
+  --color-orange: #f28c45;
+  --color-orange-soft: #fff3e9;
+  /* #f28c45 is 2.4:1 on white, so the one highlighted headline word uses a deeper tone. */
+  --color-orange-ink: #d4621a;
+  --color-mist: #f4f7fb;
+  --color-surface: #eaf1fa;
+  --color-body: #46546a;
+  --color-line: #dfe6ef;
+  /* Form control outlines need 3:1 against white. */
+  --color-edge: #8493aa;
+  --color-danger: #b3261e;
 
-  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
-  --font-display: var(--font-space), var(--font-dm-sans), system-ui, sans-serif;
-  --font-mono: var(--font-dm-mono), ui-monospace, monospace;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+
+  --shadow-soft: 0 1px 2px rgb(8 26 54 / 0.04), 0 8px 24px -8px rgb(8 26 54 / 0.1);
+  --shadow-float: 0 2px 4px rgb(8 26 54 / 0.04), 0 24px 56px -20px rgb(8 26 54 / 0.28);
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Full-width padding that lines content up on an 80rem measure. Percentages resolve against the parent. */
-@utility gutter-l {
-  padding-left: max(clamp(1.25rem, 4vw, 3.5rem), calc(50% - 42rem));
-}
+/* Full-width padding that lines content up on an 80rem measure. */
 @utility shell {
-  padding-inline: max(clamp(1.25rem, 4vw, 3.5rem), calc(50% - 42rem));
+  padding-inline: max(clamp(1.25rem, 4vw, 3rem), calc(50% - 40rem));
 }
 @utility section-y {
-  padding-block: clamp(5rem, 9vw, 8.5rem);
+  padding-block: clamp(4rem, 7.5vw, 7rem);
 }
 
 @utility h2 {
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: clamp(2rem, 1.35rem + 2.3vw, 3.375rem);
-  line-height: 1.06;
+  font-weight: 650;
+  font-size: clamp(1.875rem, 1.4rem + 1.7vw, 2.875rem);
+  line-height: 1.12;
   letter-spacing: -0.035em;
   text-wrap: balance;
 }
 @utility h3 {
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: 1.5rem;
-  line-height: 1.15;
-  letter-spacing: -0.025em;
+  font-weight: 650;
+  font-size: 1.375rem;
+  line-height: 1.25;
+  letter-spacing: -0.022em;
 }
 @utility lede {
-  font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
-  line-height: 1.6;
+  font-size: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem);
+  line-height: 1.55;
   text-wrap: pretty;
 }
-/* Interface metadata only: times, field names, statuses. */
+/* Interface labels: times, field names, statuses. */
 @utility meta {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
   line-height: 1.35;
-  letter-spacing: -0.01em;
+}
+@utility panel {
+  background: #fff;
+  color: var(--color-navy);
+  border: 1px solid var(--color-line);
+  border-radius: 1rem;
 }
 
 @layer base {
@@ -65,18 +75,19 @@
     -webkit-text-size-adjust: 100%;
   }
   body {
-    background: var(--color-ivory);
-    color: var(--color-forest);
+    background: #fff;
+    color: var(--color-navy);
     font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
   }
   :focus-visible {
-    outline: 2px solid var(--color-terra);
+    outline: 2px solid var(--color-bright);
     outline-offset: 3px;
   }
   ::selection {
-    background: var(--color-terra);
-    color: var(--color-paper);
+    background: var(--color-action);
+    color: #fff;
   }
   button {
     cursor: pointer;
@@ -95,82 +106,96 @@
   }
 
   .on-dark {
-    background: var(--color-forest);
-    color: var(--color-ivory);
-    --btn: var(--color-ivory);
-    --btn-ink: var(--color-forest);
+    color: #fff;
   }
-  .on-light {
-    --btn: var(--color-forest);
-    --btn-ink: var(--color-ivory);
+  .on-dark > :focus-visible,
+  .on-dark a:focus-visible,
+  .on-dark button:focus-visible {
+    outline-color: var(--color-sky);
   }
 
-  /* Primary action: a solid bar with a terracotta end block that widens on hover. */
   .btn {
     display: inline-flex;
-    align-items: stretch;
-    min-height: 3.375rem;
-    background: var(--btn, var(--color-forest));
-    color: var(--btn-ink, var(--color-ivory));
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    min-height: 3.125rem;
+    padding: 0.625rem 1.25rem;
+    border-radius: 0.625rem;
+    background: var(--color-action);
+    color: #fff;
+    font-size: 0.9375rem;
     font-weight: 600;
     line-height: 1.2;
-    text-align: left;
+    transition: background-color 0.2s, box-shadow 0.2s;
   }
-  .btn > .label {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    gap: 0.625rem;
-    padding: 0.625rem 1rem;
-    @media (min-width: 1280px) {
-      padding-inline: 1.375rem;
-    }
+  .btn:hover:not(:disabled) {
+    background: var(--color-blue);
+    box-shadow: 0 8px 20px -8px rgb(36 86 166 / 0.6);
   }
-  .btn > .end {
-    display: grid;
-    place-items: center;
-    width: 3.375rem;
-    flex-shrink: 0;
-    background: var(--color-terra);
-    color: var(--color-paper);
-    transition: width 0.35s var(--ease-out);
+  .btn > svg {
+    transition: translate 0.25s var(--ease-out), color 0.2s;
   }
-  .btn:hover:not(:disabled) > .end {
-    width: 4.5rem;
+  .btn:hover:not(:disabled) > svg:last-child {
+    color: var(--color-orange);
+    translate: 3px 0;
   }
   .btn:disabled {
     cursor: progress;
     opacity: 0.75;
   }
-  .link {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    font-weight: 600;
-    background: linear-gradient(currentColor, currentColor) 0 calc(50% + 0.8em) / 100% 1px no-repeat;
-    transition: background-size 0.35s var(--ease-out);
+  .btn-white,
+  .btn-white:hover:not(:disabled) {
+    background: #fff;
+    color: var(--color-navy);
   }
-  .link:hover {
-    background-size: 35% 1px;
+  .btn-white > svg {
+    color: var(--color-orange);
+  }
+  .btn-quiet {
+    background: #fff;
+    color: var(--color-navy);
+    border: 1px solid var(--color-edge);
+  }
+  .btn-quiet:hover:not(:disabled) {
+    background: var(--color-surface);
+    border-color: var(--color-blue);
+    box-shadow: none;
   }
 }
 
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
   }
 }
 @keyframes pulse-dot {
   50% {
-    opacity: 0.3;
+    opacity: 0.35;
+  }
+}
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes travel {
+  from {
+    top: 0;
+  }
+  to {
+    top: 100%;
   }
 }
 @utility animate-rise {
-  animation: rise 0.55s var(--ease-out) both;
+  animation: rise 0.4s var(--ease-out) both;
 }
 @utility animate-dot {
   animation: pulse-dot 1.8s ease-in-out infinite;
+}
+@utility animate-travel {
+  animation: travel 3.2s cubic-bezier(0.6, 0, 0.4, 1) infinite;
 }
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -192,26 +217,31 @@
   cursor: grabbing;
 }
 .time-range::-webkit-slider-runnable-track {
-  height: 1px;
-  background: rgb(243 240 232 / 0.4);
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--color-bright) var(--at), var(--color-line) var(--at));
 }
 .time-range::-moz-range-track {
-  height: 1px;
-  background: rgb(243 240 232 / 0.4);
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--color-bright) var(--at), var(--color-line) var(--at));
 }
 .time-range::-webkit-slider-thumb {
   appearance: none;
-  width: 0.75rem;
-  height: 2.25rem;
-  margin-top: -1.125rem;
-  background: var(--color-terra);
-  box-shadow: 0 0 0 4px var(--color-forest);
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: calc(3px - 0.75rem);
+  border: 6px solid var(--color-bright);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(8 26 54 / 0.25);
 }
 .time-range::-moz-range-thumb {
-  width: 0.75rem;
-  height: 2.25rem;
-  border: 0;
-  border-radius: 0;
-  background: var(--color-terra);
-  box-shadow: 0 0 0 4px var(--color-forest);
+  box-sizing: border-box;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 6px solid var(--color-bright);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(8 26 54 / 0.25);
 }

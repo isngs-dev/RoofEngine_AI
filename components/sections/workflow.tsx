@@ -1,81 +1,83 @@
 "use client";
 
 import { useInView } from "framer-motion";
-import { Pause, Play } from "lucide-react";
+import { CalendarCheck, Megaphone, MessagesSquare, PanelTop, Pause, Play, Send } from "lucide-react";
 import { type ComponentType, useRef } from "react";
 import { Cta } from "../ui/cta";
 import { useAutoplay } from "../ui/motion";
 import { AdScene, CalendarScene, ChatScene, FollowUpScene, LandingScene } from "./workflow-scenes";
 
 const steps = [
-  { title: "Attract Homeowners", text: "Google and Meta campaigns reach homeowners who are actively looking for roofing services.", Scene: AdScene },
-  { title: "Capture Every Inquiry", text: "A dedicated landing page turns that advertising traffic into homeowner inquiries.", Scene: LandingScene },
-  { title: "Engage Instantly", text: "Your AI Sales Assistant answers initial questions and collects roofing project details.", Scene: ChatScene },
-  { title: "Follow Up Automatically", text: "Automated communication keeps potential customers engaged.", Scene: FollowUpScene },
-  { title: "Schedule Inspections", text: "Calendar integration helps move interested homeowners towards booking an inspection.", Scene: CalendarScene },
+  { title: "Attract", text: "Google and Meta ads reach homeowners looking for roofing work.", Icon: Megaphone, Scene: AdScene },
+  { title: "Capture", text: "A dedicated landing page turns clicks into inquiries.", Icon: PanelTop, Scene: LandingScene },
+  { title: "Engage", text: "Your AI Sales Assistant replies and collects project details.", Icon: MessagesSquare, Scene: ChatScene },
+  { title: "Follow Up", text: "Automatic texts and emails keep homeowners engaged.", Icon: Send, Scene: FollowUpScene },
+  { title: "Schedule", text: "Homeowners pick an inspection time on your calendar.", Icon: CalendarCheck, Scene: CalendarScene },
 ];
+const MS = 6500;
 
-/**
- * One list, two layouts. On wide screens the five stages sit along a line and the chosen stage opens in the bay below.
- * On smaller screens the same list runs down the page with every stage open.
- */
+/** Five stages on one line. The chosen stage plays in the window below, and an orange line fills toward the next one. */
 export function Workflow() {
-  const ref = useRef<HTMLOListElement>(null);
-  const { index: active, choose, paused, setPaused, reduced } = useAutoplay(ref, steps.length, 7000);
+  const ref = useRef<HTMLDivElement>(null);
+  const { index: active, choose, paused, setPaused, playing, reduced } = useAutoplay(ref, steps.length, MS);
 
   return (
-    <section id="how-it-works" aria-labelledby="how-title" className="on-dark py-[clamp(4.5rem,7vw,6.5rem)]">
-      <div className="shell flex flex-wrap items-end justify-between gap-x-16 gap-y-4">
+    <section id="how-it-works" aria-labelledby="how-title" className="on-dark bg-deep py-[clamp(4rem,6vw,5.5rem)]">
+      <div className="shell flex items-end justify-between gap-6">
         <h2 id="how-title" className="h2">
-          From First Click to <br className="max-sm:hidden" />
-          Booked Inspection.
+          From Click to Booked Inspection.
         </h2>
-        <div className="flex max-w-md items-end gap-6">
-          <p className="lede text-ivory/75">One connected system that brings your marketing and sales process together.</p>
-          {!reduced && (
-            <button type="button" onClick={() => setPaused(!paused)} aria-label={paused ? "Play workflow" : "Pause workflow"} className="grid size-11 shrink-0 place-items-center border border-ivory/30 transition-colors hover:bg-ivory hover:text-forest max-lg:hidden">
-              {paused ? <Play className="size-4" strokeWidth={1.75} /> : <Pause className="size-4" strokeWidth={1.75} />}
-            </button>
-          )}
-        </div>
+        {!reduced && (
+          <button type="button" onClick={() => setPaused(!paused)} aria-label={paused ? "Play workflow" : "Pause workflow"} className="grid size-11 shrink-0 place-items-center rounded-lg border border-white/30 transition-colors hover:bg-white hover:text-navy">
+            {paused ? <Play className="size-4" /> : <Pause className="size-4" />}
+          </button>
+        )}
       </div>
 
-      <ol ref={ref} className="shell mt-12 grid lg:mt-14 lg:grid-cols-5">
-        {steps.map(({ title, text, Scene }, i) => {
-          const on = i === active;
-          return (
-            <li key={title} data-step className="relative max-lg:pb-14 max-lg:pl-8 max-lg:last:pb-0 lg:contents">
-              <span aria-hidden className="absolute top-2 bottom-0 left-[5px] w-px bg-ivory/25 lg:hidden" />
-              <div className={`group relative transition-colors duration-300 lg:row-start-1 lg:pt-7 lg:pr-6 lg:pb-9 ${on ? "" : "lg:text-ivory/70"}`} style={{ gridColumnStart: i + 1 }}>
-                {/* The line fills up to the current stage */}
-                <span aria-hidden className="absolute inset-x-0 top-[5px] h-px bg-ivory/25 max-lg:hidden">
-                  <span className={`absolute inset-x-0 -top-px h-[3px] origin-left bg-terra transition-transform duration-700 ease-out ${i < active ? "" : "scale-x-0"}`} />
+      <div ref={ref} className="shell mt-9 lg:mt-12">
+        <ol className="grid grid-cols-5">
+          {steps.map(({ title, text, Icon }, i) => {
+            const on = i === active;
+            return (
+              <li key={title} data-step className="group relative text-center">
+                {i < steps.length - 1 && (
+                  <span aria-hidden className="absolute top-[calc(1.375rem-1px)] left-1/2 h-0.5 w-full bg-white/20 lg:top-[calc(1.75rem-1px)]">
+                    <span
+                      key={`${on}-${playing}`}
+                      className={`block h-full origin-left ${i < active ? "bg-bright" : on && playing ? "bg-orange" : "scale-x-0"}`}
+                      style={on && playing ? { animation: `fill ${MS}ms linear both` } : undefined}
+                    />
+                  </span>
+                )}
+                <span aria-hidden className={`relative mx-auto grid size-11 place-items-center rounded-full transition-[background-color,color,box-shadow] duration-300 lg:size-14 ${on ? "bg-orange text-deep shadow-[0_0_0_6px_rgb(242_140_69/0.25)]" : i < active ? "bg-action text-white" : "bg-navy text-white/80 ring-1 ring-white/25 group-hover:bg-blue group-hover:text-white"}`}>
+                  <Icon className="size-[1.125rem] lg:size-5.5" />
                 </span>
-                <span aria-hidden className={`absolute top-0 left-0 size-[11px] transition-colors duration-300 max-lg:top-1 max-lg:-left-8 max-lg:bg-terra ${i <= active ? "lg:bg-terra" : "bg-ivory/50"}`} />
-                <p className="meta">STEP 0{i + 1}</p>
-                <h3 className="mt-2 font-display text-2xl leading-tight font-medium tracking-tight lg:text-xl">{title}</h3>
-                <p className="mt-2 max-w-md text-[16px] leading-snug text-pretty text-ivory/75 lg:text-[15px]">{text}</p>
-                <button type="button" aria-label={title} aria-current={on ? "step" : undefined} onClick={() => choose(i)} className="absolute inset-0 max-lg:hidden" />
-                <span aria-hidden className={`absolute bottom-0 left-0 size-0 border-x-[11px] border-b-[11px] border-x-transparent border-b-pine transition-transform duration-300 max-lg:hidden ${on ? "" : "translate-y-3"}`} />
-              </div>
-              <Stage Scene={Scene} className={on ? "" : "lg:hidden"} />
-            </li>
-          );
-        })}
-      </ol>
-      <div className="shell mt-12 lg:mt-10">
+                <h3 className={`mt-4 text-[12px] leading-tight font-semibold sm:text-[16px] lg:mt-5 lg:text-[19px] lg:tracking-tight ${on ? "" : "text-white/75"}`}>{title}</h3>
+                <p className={`mx-auto mt-1.5 max-w-[13.5rem] px-2 text-[15px] leading-snug text-balance max-lg:sr-only ${on ? "text-white/90" : "text-white/70"}`}>{text}</p>
+                <button type="button" aria-label={title} aria-current={on ? "step" : undefined} onClick={() => choose(i)} className="absolute inset-0 rounded-lg" />
+              </li>
+            );
+          })}
+        </ol>
+        <p key={active} aria-hidden className="mx-auto mt-5 min-h-11 max-w-sm animate-rise text-center text-[16px] leading-snug text-balance text-white/85 lg:hidden">
+          {steps[active].text}
+        </p>
+        <Stage key={steps[active].title} Scene={steps[active].Scene} />
+        <p className="mt-3 text-[13px] text-white/70">Sample data</p>
+      </div>
+
+      <div className="shell mt-6 flex justify-center">
         <Cta location="workflow" className="max-sm:w-full" />
       </div>
     </section>
   );
 }
 
-function Stage({ Scene, className }: { Scene: ComponentType<{ on: boolean }>; className: string }) {
+function Stage({ Scene }: { Scene: ComponentType<{ on: boolean }> }) {
   const ref = useRef<HTMLDivElement>(null);
-  // A stage hidden by CSS never intersects, so every scene replays each time it is opened.
-  const on = useInView(ref, { amount: 0.3 });
+  const on = useInView(ref, { once: true, amount: 0.3 });
   return (
-    <div ref={ref} className={`relative overflow-hidden bg-pine max-lg:mt-6 lg:col-span-full lg:row-start-2 lg:h-[27rem] ${className}`}>
+    <div ref={ref} className="mt-5 h-[31rem] max-[359px]:h-[34rem] overflow-hidden rounded-2xl bg-mist text-navy lg:mt-9 lg:h-[26rem]">
       <Scene on={on} />
     </div>
   );

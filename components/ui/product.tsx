@@ -90,16 +90,30 @@ export function Bubble({ from, time, children, className = "" }: { from: "ai" | 
   return (
     <div className={`flex max-w-[88%] flex-col ${ai ? "items-end self-end" : "items-start self-start"} ${className}`}>
       {time && (
-        <span className="meta mb-1 text-moss">
+        <span className="mb-1 text-[12px] font-medium text-body">
           {ai ? "AI Sales Assistant" : "Homeowner"}, {time}
         </span>
       )}
-      <p className={`px-3.5 py-2.5 text-[14px] leading-[1.45] ${ai ? "bg-forest text-ivory" : "bg-ivory text-forest ring-1 ring-stone ring-inset"}`}>{children}</p>
+      <p className={`rounded-xl px-3.5 py-2.5 text-[14px] leading-[1.45] ${ai ? "rounded-br-sm bg-action text-white" : "rounded-bl-sm bg-surface text-navy"}`}>{children}</p>
     </div>
   );
 }
 
-const tones = { hot: "bg-terra", sage: "bg-sage", idle: "border border-current opacity-60" };
-export function Dot({ tone, live = false }: { tone: keyof typeof tones; live?: boolean }) {
-  return <span aria-hidden className={`inline-block size-2 shrink-0 ${tones[tone]} ${live ? "animate-dot" : ""}`} />;
+export function Avatar({ name, className = "size-8 text-[12px]" }: { name: string; className?: string }) {
+  return (
+    <span aria-hidden className={`grid shrink-0 place-items-center rounded-full bg-surface font-semibold text-blue ${className}`}>
+      {name.split(" ").map((w) => w[0])}
+    </span>
+  );
+}
+
+const tones = { alert: "bg-orange-soft text-navy ring-1 ring-orange/40 ring-inset", busy: "bg-white text-body ring-1 ring-line ring-inset", done: "bg-navy text-white", lost: "bg-line text-body" };
+export type Tone = keyof typeof tones;
+export function Pill({ tone, children, className = "" }: { tone: Tone; children: ReactNode; className?: string }) {
+  return (
+    <span className={`inline-flex min-w-0 items-center gap-1.5 rounded-md px-2 py-1 text-[12px] leading-none font-medium transition-colors duration-300 ${tones[tone]} ${className}`}>
+      <span aria-hidden className={`size-1.5 shrink-0 rounded-full ${{ alert: "bg-orange", busy: "bg-sky", done: "bg-sky", lost: "bg-edge" }[tone]}`} />
+      <span className="truncate">{children}</span>
+    </span>
+  );
 }

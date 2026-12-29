@@ -39,31 +39,28 @@ export function Header() {
   }, [open]);
 
   return (
-    <header className={`sticky top-0 z-50 border-b bg-ivory transition-colors duration-300 ${scrolled || open ? "border-forest/20" : "border-transparent"}`}>
-      <div className="gutter-l flex h-18 items-stretch justify-between">
-        <span className="flex items-center">
-          <Logo />
-        </span>
-        <div className="flex items-stretch">
+    <header className={`sticky top-0 z-50 border-b bg-white transition-[border-color,box-shadow] duration-300 ${scrolled || open ? "border-line shadow-[0_4px_20px_-12px_rgb(8_26_54/0.25)]" : "border-transparent"}`}>
+      <div className="shell flex h-18 items-center justify-between">
+        <Logo />
+        <div className="flex items-center gap-2 lg:gap-5">
           <nav aria-label="Main" className="hidden lg:block">
-            <ul className="flex h-full">
+            <ul className="flex">
               {nav.map((item) => (
-                <li key={item.href} className="flex">
-                  <a href={item.href} className="group flex items-center px-6 text-[15px] font-medium xl:px-8">
-                    <span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-[0_100%] bg-no-repeat pb-1 transition-[background-size] duration-300 group-hover:bg-[length:100%_1px]">{item.label}</span>
+                <li key={item.href}>
+                  <a href={item.href} className="flex min-h-11 items-center rounded-lg px-4 text-[15px] font-medium transition-colors hover:bg-surface">
+                    {item.label}
                   </a>
                 </li>
               ))}
             </ul>
           </nav>
-          <a href={FORM_HREF} data-cta="header" className="on-dark flex items-center gap-3 px-7 text-[15px] font-semibold transition-colors hover:bg-pine max-sm:hidden xl:px-10">
-            <span aria-hidden className="size-2 bg-terra" />
+          <a href={FORM_HREF} data-cta="header" className="btn min-h-11 px-5 text-[15px] max-sm:hidden">
             {CTA_LABEL}
           </a>
-          <button ref={toggle} type="button" aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen(!open)} className="grid w-18 place-items-center lg:hidden">
-            <span aria-hidden className="relative block h-2.5 w-6">
-              <span className={`absolute inset-x-0 top-0 h-px bg-forest transition-transform duration-300 ${open ? "translate-y-[4.5px] rotate-45" : ""}`} />
-              <span className={`absolute inset-x-0 bottom-0 h-px bg-forest transition-transform duration-300 ${open ? "-translate-y-[4.5px] -rotate-45" : ""}`} />
+          <button ref={toggle} type="button" aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen(!open)} className="-mr-2.5 grid size-11 place-items-center rounded-lg lg:hidden">
+            <span aria-hidden className="relative block h-2.5 w-5.5">
+              <span className={`absolute inset-x-0 top-0 h-0.5 rounded-full bg-navy transition-transform duration-300 ${open ? "translate-y-1 rotate-45" : ""}`} />
+              <span className={`absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-navy transition-transform duration-300 ${open ? "-translate-y-1 -rotate-45" : ""}`} />
             </span>
           </button>
         </div>
@@ -73,7 +70,7 @@ export function Header() {
         {open && (
           <m.div
             id="mobile-menu"
-            className="on-dark absolute inset-x-0 top-full overflow-hidden lg:hidden"
+            className="absolute inset-x-0 top-full overflow-hidden bg-white lg:hidden"
             initial={{ clipPath: "inset(0 0 100% 0)" }}
             animate={{ clipPath: "inset(0 0 0% 0)" }}
             exit={{ clipPath: "inset(0 0 100% 0)" }}
@@ -82,8 +79,8 @@ export function Header() {
             <nav aria-label="Mobile" className="shell flex min-h-[calc(100dvh-4.5rem)] flex-col overflow-y-auto pt-6 pb-8">
               <ul>
                 {nav.map((item) => (
-                  <li key={item.href} className="border-b border-ivory/20">
-                    <a href={item.href} onClick={() => setOpen(false)} className="flex min-h-18 items-center font-display text-3xl tracking-tight">
+                  <li key={item.href} className="border-b border-line">
+                    <a href={item.href} onClick={() => setOpen(false)} className="flex min-h-16 items-center text-2xl font-bold tracking-tight">
                       {item.label}
                     </a>
                   </li>
