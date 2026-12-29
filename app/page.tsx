@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
+import { Difference } from "@/components/sections/difference";
 import { Faq } from "@/components/sections/faq";
 import { FinalCta } from "@/components/sections/final-cta";
 import { GrowthPlan } from "@/components/sections/growth-plan";
 import { Hero } from "@/components/sections/hero";
-import { HowItWorks } from "@/components/sections/how-it-works";
 import { Problem } from "@/components/sections/problem";
-import { System } from "@/components/sections/system";
-import { Value } from "@/components/sections/value";
-import { Why } from "@/components/sections/why";
+import { Product } from "@/components/sections/product";
+import { Transformation } from "@/components/sections/transformation";
+import { Workflow } from "@/components/sections/workflow";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -40,10 +40,10 @@ export default function Home() {
       <Hero />
       {/* No Suspense here: React streams large boundaries as hidden HTML, which breaks /#section links and no-JS reading. */}
       <Problem />
-      <System />
-      <HowItWorks />
-      <Value />
-      <Why />
+      <Product />
+      <Workflow />
+      <Difference />
+      <Transformation />
       <GrowthPlan />
       <Faq />
       <FinalCta />

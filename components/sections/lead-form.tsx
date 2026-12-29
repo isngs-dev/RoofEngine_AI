@@ -2,9 +2,10 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence, m } from "framer-motion";
-import { Check, CircleAlert, LoaderCircle } from "lucide-react";
+import { ArrowRight, Check, CircleAlert, LoaderCircle } from "lucide-react";
+import Link from "next/link";
 import { type InputHTMLAttributes, type ReactNode, useEffect, useRef, useState } from "react";
-import { type Control, type FieldErrors, type FieldPath, useForm, type UseFormRegisterReturn, useWatch } from "react-hook-form";
+import { type FieldErrors, type FieldPath, useForm, type UseFormRegisterReturn } from "react-hook-form";
 import { track, trackLead } from "@/lib/analytics";
 import { type Lead, LEAD_SOURCES, LEAD_VOLUMES, type LeadInput, leadSchema } from "@/lib/lead";
 import { ease } from "../ui/motion";
@@ -36,7 +37,6 @@ export function LeadForm({ children }: { children: ReactNode }) {
 
   const {
     register,
-    control,
     handleSubmit,
     trigger,
     setError,
@@ -110,27 +110,32 @@ export function LeadForm({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className="shell grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16 xl:gap-24">
-      <div className="lg:pb-20">
-        {children}
-        <PlanSheet control={control} />
-      </div>
+    <div className="shell grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 xl:gap-24">
+      <div className="lg:sticky lg:top-28 lg:self-start">{children}</div>
 
-      {/* The sheet hangs over the edge of the navy into the section below. */}
-      <div className="relative -mb-16 self-start overflow-hidden rounded-panel bg-white text-navy shadow-lift [--btn-fill:var(--color-navy)] [--btn-ink:#fff] max-sm:-mx-2 lg:-mb-24 lg:min-h-[45rem]">
-        <div className="h-1.5 bg-line" aria-hidden>
-          <m.div className="h-full origin-left bg-ember" initial={false} animate={{ scaleX: sent ? 1 : (step + 1) / (steps.length + 1) }} transition={{ duration: 0.6, ease }} />
-        </div>
-        <div className="p-5 pt-7 sm:p-10 sm:pt-9">
+      <div className="relative bg-paper max-sm:-mx-3 lg:min-h-[44rem]">
+        {/* One segment per step. */}
+        <ol aria-label="Form progress" className="grid grid-cols-3 border-b border-forest/25">
+          {steps.map((s, i) => (
+            <li key={s.title} aria-current={i === step && !sent ? "step" : undefined} className="relative border-forest/25 px-3 py-4 not-first:border-l sm:px-6">
+              <span aria-hidden className={`absolute inset-x-0 -bottom-px h-1 origin-left bg-terra transition-transform duration-500 ease-out ${i <= step || sent ? "" : "scale-x-0"}`} />
+              <span className={`flex items-center gap-2 text-[14px] leading-tight sm:text-[15px] ${i === step ? "font-semibold" : "text-moss"}`}>
+                {(i < step || sent) && <Check className="size-4 shrink-0 max-sm:hidden" strokeWidth={2.25} aria-label="Done" />}
+                {s.title}
+              </span>
+            </li>
+          ))}
+        </ol>
+        <div className="p-5 pt-8 sm:p-10 lg:p-12">
         {result.kind === "sent" ? (
           <m.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="py-6 sm:py-12">
-            <span aria-hidden className="grid size-14 place-items-center rounded-panel bg-ember text-navy">
+            <span aria-hidden className="grid size-14 place-items-center bg-sage">
               <Check className="size-7" strokeWidth={2.75} />
             </span>
-            <h3 ref={heading} tabIndex={-1} className="h2 mt-7 text-[1.75rem]! outline-none">
+            <h3 ref={heading} tabIndex={-1} className="h2 mt-7 outline-none">
               {result.delivered ? "Your request is in." : "Test submission accepted."}
             </h3>
-            <p className="lede mt-4 text-slate">
+            <p className="lede mt-4 text-moss">
               {result.delivered
                 ? "Thanks for telling us about your roofing business. We'll review your answers and reach out using the contact details you gave us."
                 : "This site is running in development mode without a lead destination, so nothing was delivered. Set LEAD_WEBHOOK_URL to receive real leads."}
@@ -138,20 +143,8 @@ export function LeadForm({ children }: { children: ReactNode }) {
           </m.div>
         ) : (
           <>
-            <h3 className="font-display text-2xl font-bold tracking-tight">Get Your Free Roofing Growth Plan</h3>
-            <p className="mt-2 text-slate">Tell us a little about your business. We&apos;ll take it from there.</p>
-
-            <ol className="mt-7 flex gap-5 border-b border-line text-sm whitespace-nowrap xl:gap-8 xl:text-[15px]" aria-label="Form progress">
-              {steps.map((s, i) => (
-                <li key={s.title} aria-current={i === step ? "step" : undefined} className={`relative pb-3 ${i === step ? "font-semibold after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-navy" : "text-slate max-sm:hidden"}`}>
-                  {i < step && <Check className="mr-1.5 inline size-4" strokeWidth={2.75} aria-label="Done" />}
-                  {s.title}
-                </li>
-              ))}
-              <li aria-hidden className="ml-auto pb-3 text-slate tabular-nums">
-                {step + 1} of {steps.length}
-              </li>
-            </ol>
+            <h3 className="h3 text-[1.75rem]">Get Your Free Roofing Growth Plan</h3>
+            <p className="mt-2 text-moss">Tell us a little about your business. We&apos;ll take it from there.</p>
 
             <form
               noValidate
@@ -217,40 +210,37 @@ export function LeadForm({ children }: { children: ReactNode }) {
 
               <div role="alert">
                 {result.kind === "error" && (
-                  <p className="mt-6 flex gap-3 rounded-ctl border border-ember bg-ember/10 p-4 text-[15px] leading-snug">
+                  <p className="mt-6 flex gap-3 border-l-4 border-terra bg-ivory p-4 text-[15px] leading-snug">
                     <CircleAlert className="mt-px size-5 shrink-0" aria-hidden />
                     {result.message}
                   </p>
                 )}
               </div>
 
-              <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:items-center">
+              <div className="mt-9 flex flex-col-reverse gap-3 sm:flex-row">
                 {step > 0 && (
-                  <button type="button" disabled={isSubmitting} onClick={() => go(step - 1)} className="min-h-13 rounded-ctl border border-line px-6 font-semibold transition-colors hover:border-navy disabled:opacity-50">
+                  <button type="button" disabled={isSubmitting} onClick={() => go(step - 1)} className="min-h-13 border border-forest/40 px-7 font-semibold transition-colors hover:border-forest hover:bg-ivory disabled:opacity-50">
                     Previous
                   </button>
                 )}
                 <button type="submit" disabled={isSubmitting} className="btn flex-1">
-                  {step < LAST ? (
-                    "Continue"
-                  ) : isSubmitting ? (
-                    <>
-                      <LoaderCircle className="size-5 animate-spin" aria-hidden /> Sending
-                    </>
-                  ) : (
-                    <>
-                      Get My Free Growth Plan
-                      <span className="arrow" aria-hidden>
-                        →
-                      </span>
-                    </>
-                  )}
+                  <span className="label">{step < LAST ? "Continue" : isSubmitting ? "Sending" : "Get My Free Growth Plan"}</span>
+                  <span className="end" aria-hidden>
+                    {isSubmitting ? <LoaderCircle className="size-5 animate-spin" /> : <ArrowRight className="size-5" strokeWidth={1.75} />}
+                  </span>
                 </button>
               </div>
             </form>
-            <p className="mt-6 text-sm leading-relaxed text-pretty text-slate">
-              No obligation. No complicated process. Just a better understanding of how to turn more roofing inquiries into real opportunities.
-            </p>
+            <div className="mt-8 space-y-2 border-t border-forest/20 pt-5 text-[14px] leading-relaxed text-pretty text-moss">
+              <p>No obligation. No complicated process. Just a better understanding of how to turn more roofing inquiries into real opportunities.</p>
+              <p>
+                We use these details to prepare your growth plan and contact you about it. Read our{" "}
+                <Link href="/privacy-policy" className="font-medium text-forest underline underline-offset-2">
+                  Privacy Policy
+                </Link>
+                .
+              </p>
+            </div>
           </>
         )}
         </div>
@@ -265,7 +255,7 @@ function firstBadStep(errors: FieldErrors<Draft>) {
 }
 
 const control_ =
-  "block w-full rounded-ctl border border-[#8a95a6] bg-white px-3.5 text-base transition-[border-color,box-shadow] outline-none hover:border-navy focus:border-navy focus:shadow-[0_0_0_3px_rgb(232_117_50/0.35)] aria-invalid:border-[#b42318]";
+  "block w-full border-b-2 border-moss bg-ivory px-4 text-[17px] transition-[border-color,box-shadow] outline-none hover:border-forest focus:border-terra focus:shadow-[0_0_0_2px_var(--color-terra)] aria-invalid:border-[#9c2f16]";
 
 type FieldProps = { name: Name; register: (name: Name) => UseFormRegisterReturn; errors: FieldErrors<Draft> };
 
@@ -276,7 +266,7 @@ function Field({ name, label, optional, register, errors, className = "", ...inp
       <label htmlFor={name} className="block text-[15px] font-semibold">
         {label} {optional && <Optional />}
       </label>
-      <input id={name} type="text" {...input} required={!optional} aria-invalid={Boolean(message)} aria-describedby={message ? `${name}-error` : undefined} {...register(name)} className={`${control_} mt-2 h-12`} />
+      <input id={name} type="text" {...input} required={!optional} aria-invalid={Boolean(message)} aria-describedby={message ? `${name}-error` : undefined} {...register(name)} className={`${control_} mt-2 h-13`} />
       <FieldError id={`${name}-error`} message={message} />
     </div>
   );
@@ -291,7 +281,7 @@ function Choices({ name, legend, options, register, errors }: FieldProps & { leg
         {options.map((o) => (
           <label
             key={o}
-            className="flex min-h-11 cursor-pointer items-center rounded-ctl border border-[#8a95a6] px-3.5 text-[15px] transition-colors hover:border-navy has-checked:border-navy has-checked:bg-navy has-checked:text-white has-focus-visible:shadow-[0_0_0_3px_rgb(232_117_50/0.5)]"
+            className="flex min-h-12 cursor-pointer items-center border border-moss px-4 text-[15px] transition-colors hover:border-forest hover:bg-ivory has-checked:border-forest has-checked:bg-forest has-checked:text-ivory has-focus-visible:shadow-[0_0_0_3px_var(--color-terra)]"
           >
             <input type="radio" value={o} required {...register(name)} className="sr-only" />
             {o}
@@ -305,37 +295,10 @@ function Choices({ name, legend, options, register, errors }: FieldProps & { leg
 
 function FieldError({ id, message }: { id: string; message?: string }) {
   return message ? (
-    <p id={id} role="alert" className="mt-1.5 text-sm font-medium text-[#b42318]">
+    <p id={id} role="alert" className="mt-1.5 text-sm font-medium text-[#9c2f16]">
       {message}
     </p>
   ) : null;
 }
 
-const Optional = () => <span className="font-normal text-slate">(optional)</span>;
-
-/** Fills in as the visitor types, so the request visibly becomes theirs. */
-function PlanSheet({ control }: { control: Control<Draft, unknown, Lead> }) {
-  const v = useWatch({ control });
-  const rows = [
-    ["Company", v.company],
-    ["Service area", v.serviceArea],
-    ["Leads from", v.leadSource],
-    ["Monthly volume", v.leadVolume],
-  ];
-  return (
-    <dl aria-hidden className="mt-12 max-w-md border-t border-white/20 text-[15px] max-lg:hidden">
-      {rows.map(([k, value]) => (
-        <div key={k} className="flex items-baseline gap-6 border-b border-white/20 py-3.5">
-          <dt className="w-32 shrink-0 text-white/70">{k}</dt>
-          <dd className="relative min-h-6 min-w-0 flex-1 truncate font-semibold">
-            {value && (
-              <m.span key={k === "Company" || k === "Service area" ? k : value} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} className="block truncate">
-                {value}
-              </m.span>
-            )}
-          </dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
+const Optional = () => <span className="font-normal text-moss">(optional)</span>;

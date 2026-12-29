@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Manrope } from "next/font/google";
+import { DM_Mono, DM_Sans, Space_Grotesk } from "next/font/google";
 import { Analytics } from "@/components/analytics";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
@@ -7,8 +7,9 @@ import { MotionProvider } from "@/components/ui/motion";
 import { site } from "@/lib/site";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
+const space = Space_Grotesk({ subsets: ["latin"], variable: "--font-space", display: "swap" });
+const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans", display: "swap" });
+const dmMono = DM_Mono({ subsets: ["latin"], weight: "400", variable: "--font-dm-mono", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -19,18 +20,18 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-export const viewport: Viewport = { themeColor: "#ffffff" };
+export const viewport: Viewport = { themeColor: "#f3f0e8" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-US" data-scroll-behavior="smooth" className={`${inter.variable} ${manrope.variable}`}>
+    <html lang="en-US" data-scroll-behavior="smooth" className={`${space.variable} ${dmSans.variable} ${dmMono.variable}`}>
       {/* Browser extensions such as Grammarly add attributes to body before React loads. */}
       <body suppressHydrationWarning>
         {/* Scroll reveals start hidden; without JavaScript everything must still be readable. */}
         <noscript>
           <style>{"[data-reveal]{opacity:1!important;transform:none!important}"}</style>
         </noscript>
-        <a href="#main" className="btn btn-sm fixed top-3 left-3 z-[60] -translate-y-24 focus:translate-y-0">
+        <a href="#main" className="fixed top-3 left-3 z-[60] -translate-y-24 bg-forest px-5 py-3 font-semibold text-ivory focus:translate-y-0">
           Skip to content
         </a>
         <MotionProvider>
