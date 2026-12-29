@@ -6,7 +6,8 @@ export const site = {
   title: "Roof Engine AI | Roofing Marketing & AI Lead Management System",
   description:
     "Turn more roofing inquiries into sales opportunities with Roof Engine AI. Combine roofing marketing, AI sales assistance, automated follow-ups and inspection scheduling.",
-  logo: { src: "/isn-logo.png", width: 242, height: 87 },
+  logo: { src: "/roof-engine-logo.png", width: 274, height: 209 },
+  parentLogo: { src: "/isn-logo.png", width: 242, height: 87 },
   // Contact placeholders. The footer shows a line only once its variable is set.
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL,
   phone: process.env.NEXT_PUBLIC_CONTACT_PHONE,

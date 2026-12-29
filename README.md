@@ -14,7 +14,7 @@ npm run lint && npm run typecheck && npm test
 1. Copy `.env.example` to `.env.local` (or set the same variables on your host). `NEXT_PUBLIC_*` values are read at build time, so rebuild after changing them.
 2. Set `NEXT_PUBLIC_SITE_URL` to the live address. Canonical URLs, the sitemap and social cards depend on it.
 3. Set `LEAD_WEBHOOK_URL`, then send a test lead.
-4. The logo is `public/isn-logo.png` (set in `lib/site.ts`); the favicons are `app/icon.png` and `app/apple-icon.png`.
+4. The logos are `public/isn-logo.png` and `public/roof-engine-logo.png` (set in `lib/site.ts`); the favicons are `app/icon.png` and `app/apple-icon.png`.
 5. Replace the placeholder text in `app/privacy-policy/page.tsx` and `app/terms-and-conditions/page.tsx`, remove their `robots` setting and add them to `app/sitemap.ts`.
 
 ## Leads
