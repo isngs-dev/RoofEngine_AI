@@ -2,16 +2,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { site } from "@/lib/site";
 
-/** Reserves a 160×36 slot. Shows the plain name until the supplied logo is set in lib/site.ts. */
+/** The iSN logo with the product name. On navy the logo sits on a white plate, because its blue is too dark there. */
 export function Logo({ onDark = false }: { onDark?: boolean }) {
-  const logo = onDark ? site.logoOnDark : site.logo;
   return (
-    <Link href="/" aria-label={`${site.name} home`} className="flex h-11 min-w-32 shrink-0 items-center sm:min-w-40">
-      {logo ? (
-        <Image {...logo} alt={site.name} className="h-9 w-auto" loading={onDark ? "lazy" : "eager"} />
-      ) : (
-        <span className="font-display text-lg font-extrabold tracking-tight whitespace-nowrap">{site.name}</span>
-      )}
+    <Link href="/" aria-label={`${site.name} home`} className="flex h-11 shrink-0 items-center gap-3">
+      <span className={onDark ? "rounded bg-white px-2.5 py-2" : ""}>
+        <Image {...site.logo} alt="" className="h-6 w-auto" loading={onDark ? "lazy" : "eager"} />
+      </span>
+      <span className="font-display text-lg font-extrabold tracking-tight whitespace-nowrap">{site.name}</span>
     </Link>
   );
 }
