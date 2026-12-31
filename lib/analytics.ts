@@ -3,8 +3,7 @@ export type TrackEvent =
   | "form_start"
   | "form_step_complete"
   | "form_submit_success"
-  | "form_submit_error"
-  | "faq_toggle";
+  | "form_submit_error";
 
 type Params = Record<string, string | number | boolean>;
 

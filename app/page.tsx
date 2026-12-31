@@ -1,7 +1,4 @@
 import type { Metadata } from "next";
-import { Difference } from "@/components/sections/difference";
-import { Faq } from "@/components/sections/faq";
-import { FinalCta } from "@/components/sections/final-cta";
 import { GrowthPlan } from "@/components/sections/growth-plan";
 import { Hero } from "@/components/sections/hero";
 import { Problem } from "@/components/sections/problem";
@@ -14,7 +11,6 @@ export const metadata: Metadata = {
   openGraph: { type: "website", siteName: site.name, locale: "en_US", url: "/", title: site.title, description: site.description },
 };
 
-// FAQPage markup is left out on purpose: Google limits FAQ rich results to government and health sites.
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
@@ -41,10 +37,7 @@ export default function Home() {
       <Problem />
       <Product />
       <Workflow />
-      <Difference />
       <GrowthPlan />
-      <Faq />
-      <FinalCta />
     </>
   );
 }

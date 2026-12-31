@@ -42,4 +42,4 @@ Spam protection: a hidden field, a minimum fill time, a same-origin check, a bod
 
 ## Tracking
 
-Tags load only when their ID is set. Events: `cta_click`, `form_start`, `form_step_complete`, `form_submit_success`, `form_submit_error`, `faq_toggle`. The Google Ads conversion and Meta `Lead` fire only after the server confirms delivery. No personal data is sent. If Tag Manager handles a tag, leave that tag's own ID blank.
+Tags load only when their ID is set. Events: `cta_click`, `form_start`, `form_step_complete`, `form_submit_success`, `form_submit_error`. The Google Ads conversion and Meta `Lead` fire only after the server confirms delivery. No personal data is sent. If Tag Manager handles a tag, leave that tag's own ID blank.

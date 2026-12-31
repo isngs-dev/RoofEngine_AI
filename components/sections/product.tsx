@@ -6,7 +6,7 @@ import { DayPlan, FollowUpPlan, Intake, Ledger } from "./product-previews";
 /** Four working previews. Each has its own ground and its own kind of interface. */
 export function Product() {
   return (
-    <section aria-labelledby="product-title" className="section-y">
+    <section id="why-roof-engine" aria-labelledby="product-title" className="section-y">
       <div className="shell">
         <Reveal>
           <h2 id="product-title" className="h2 max-w-[17em]">

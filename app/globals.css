@@ -144,14 +144,6 @@
     cursor: progress;
     opacity: 0.75;
   }
-  .btn-white,
-  .btn-white:hover:not(:disabled) {
-    background: #fff;
-    color: var(--color-navy);
-  }
-  .btn-white > svg {
-    color: var(--color-orange);
-  }
   .btn-quiet {
     background: #fff;
     color: var(--color-navy);
@@ -180,22 +172,11 @@
     transform: scaleX(0);
   }
 }
-@keyframes travel {
-  from {
-    top: 0;
-  }
-  to {
-    top: 100%;
-  }
-}
 @utility animate-rise {
   animation: rise 0.4s var(--ease-out) both;
 }
 @utility animate-dot {
   animation: pulse-dot 1.8s ease-in-out infinite;
-}
-@utility animate-travel {
-  animation: travel 3.2s cubic-bezier(0.6, 0, 0.4, 1) infinite;
 }
 @media (prefers-reduced-motion: reduce) {
   *,
