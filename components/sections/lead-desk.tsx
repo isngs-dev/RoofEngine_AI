@@ -29,7 +29,7 @@ export function LeadDesk() {
   return (
     <div ref={ref} role="group" aria-label="Interactive lead desk with sample data" className="relative min-w-0">
       <div className="panel overflow-hidden shadow-float">
-        <div className="flex items-center gap-2 py-2 pr-2 pl-4 sm:pl-5">
+        <div className="flex items-center gap-2 py-1 pr-2 pl-4 sm:py-2 sm:pl-5">
           <p className="font-semibold">Lead desk</p>
           <p className="meta ml-auto flex items-center gap-2 text-body">
             <span aria-hidden className={`size-2 rounded-full bg-bright ${playing ? "animate-dot" : ""}`} /> AI Sales Assistant on
@@ -43,7 +43,7 @@ export function LeadDesk() {
 
         {/* Pipeline */}
         <div className="border-b border-line px-4 pb-1 sm:px-5">
-          <ol className="grid grid-cols-5 gap-1 sm:gap-1.5">
+          <ol className="grid grid-cols-5 gap-0.5 sm:gap-1.5">
             {pipeline.map((p, i) => (
               <li key={p} className="min-w-0">
                 <button type="button" aria-current={i === stage ? "step" : undefined} aria-label={`Show stage ${i + 1}: ${p}`} onClick={() => choose(i)} className="group block min-h-11 w-full text-left">
@@ -59,7 +59,7 @@ export function LeadDesk() {
 
         <div className="grid xl:grid-cols-[12.5rem_minmax(0,1fr)]">
           {/* Queue */}
-          <ul className="grid grid-cols-3 gap-1.5 bg-mist p-2 max-xl:border-b max-xl:border-line xl:flex xl:flex-col xl:border-r xl:border-line">
+          <ul className="grid grid-cols-3 gap-1 bg-mist p-1.5 sm:gap-1.5 sm:p-2 max-xl:border-b max-xl:border-line xl:flex xl:flex-col xl:border-r xl:border-line">
             {leads.map((l, i) => {
               const at = i === open ? stage : l.at;
               return (
@@ -71,11 +71,11 @@ export function LeadDesk() {
                       setOpen(i);
                       choose(l.at);
                     }}
-                    className={`block w-full rounded-lg px-2 py-2.5 text-left transition-[background-color,box-shadow] duration-200 xl:px-3 ${i === open ? "bg-white shadow-soft ring-1 ring-line" : "hover:bg-surface"}`}
+                    className={`block w-full rounded-lg px-1.5 py-1.5 text-left sm:px-2 sm:py-2.5 transition-[background-color,box-shadow] duration-200 xl:px-3 ${i === open ? "bg-white shadow-soft ring-1 ring-line" : "hover:bg-surface"}`}
                   >
                     <span className="block truncate text-[13px] font-semibold tracking-tight sm:text-[14px]">{l.name}</span>
                     <span className="mt-0.5 block truncate text-[13px] text-body max-sm:hidden">{l.job}</span>
-                    <Pill tone={tone(at)} className="mt-2 max-w-full">
+                    <Pill tone={tone(at)} className="mt-1 max-w-full max-sm:gap-1 max-sm:px-1.5 max-sm:text-[11px] sm:mt-2">
                       {labels[at]}
                     </Pill>
                   </button>
@@ -85,21 +85,22 @@ export function LeadDesk() {
           </ul>
 
           <div className="grid min-w-0 sm:grid-cols-[minmax(0,1fr)_12rem]">
-            {/* Conversation. It fills from the top, and once full, new messages push older ones up. */}
-            <div key={open} className="flex h-[24rem] flex-col sm:h-[28.5rem]">
-              <p className="flex items-center gap-3 border-b border-line px-4 py-2.5">
+            {/* Conversation. It fills from the top, and once full, new messages push older ones up.
+                On phones it takes the height left over, so the whole desk fits on one screen below the site header. */}
+            <div key={open} className="flex h-[clamp(13rem,100svh-26rem,24rem)] flex-col sm:h-[28.5rem]">
+              <p className="flex items-center gap-3 border-b border-line px-4 py-2.5 max-sm:hidden">
                 <Avatar name={lead.name} />
                 <span className="min-w-0 truncate text-[14px] font-semibold">{lead.name}</span>
                 <span className="ml-auto shrink-0 text-[13px] text-body">{lead.job}</span>
               </p>
-              <div className="flex min-h-0 flex-1 flex-col justify-end gap-3 overflow-hidden px-4 py-4">
+              <div className="flex min-h-0 flex-1 flex-col justify-end gap-3 overflow-hidden px-4 py-4 max-sm:gap-2 max-sm:mask-[linear-gradient(transparent,#000_1rem)] max-sm:pb-2.5">
                 {lead.thread.slice(0, stage + 1).map((msg, i) => (
                   <Bubble key={msg.text} from={msg.from} time={msg.time} className={`shrink-0 animate-rise ${i === stage ? "mb-auto" : ""}`}>
                     {msg.text}
                   </Bubble>
                 ))}
               </div>
-              <p className="mx-4 mb-4 flex min-h-10 items-center gap-2 rounded-lg border border-line px-3 text-[13px] text-body">
+              <p className="mx-4 mb-3 flex min-h-8 sm:mb-4 sm:min-h-10 items-center gap-2 rounded-lg border border-line px-3 text-[13px] text-body">
                 {typing && (
                   <span aria-hidden className="flex gap-1">
                     {[0, 1, 2].map((d) => (
@@ -112,16 +113,16 @@ export function LeadDesk() {
             </div>
 
             {/* Record. Fields fill in as the conversation gives them up. */}
-            <dl className="grid grid-cols-2 content-start gap-x-4 border-line p-4 max-sm:border-t sm:flex sm:flex-col sm:border-l">
+            <dl className="grid grid-cols-2 content-start gap-x-4 border-line px-4 py-3 max-sm:border-t sm:p-4 sm:flex sm:flex-col sm:border-l">
               {[["Source", lead.source, 0], ["Area", lead.area, 0], ...lead.details.map(([k, v]) => [k, v, 2])].map(([k, v, from]) => (
-                <div key={k} className="min-w-0 pb-3 max-sm:[&:nth-child(5)]:hidden sm:pb-3.5">
+                <div key={k} className="min-w-0 pb-2 max-sm:[&:nth-child(5)]:hidden sm:pb-3.5">
                   <dt className="text-[12px] text-body">{k}</dt>
-                  <dd className={`mt-0.5 min-h-5 truncate text-[14px] leading-5 font-medium transition-opacity duration-500 ${stage >= Number(from) ? "" : "opacity-0"}`}>{v}</dd>
+                  <dd className={`min-h-5 truncate sm:mt-0.5 text-[14px] leading-5 font-medium transition-opacity duration-500 ${stage >= Number(from) ? "" : "opacity-0"}`}>{v}</dd>
                 </div>
               ))}
-              <div className={`col-span-full rounded-lg px-3 py-3 transition-colors duration-500 sm:mt-auto ${booked ? "bg-action text-white" : "bg-surface"}`}>
+              <div className={`col-span-full rounded-lg px-3 py-2 transition-colors duration-500 max-sm:flex max-sm:items-center max-sm:justify-between sm:mt-auto sm:py-3 ${booked ? "bg-action text-white" : "bg-surface"}`}>
                 <dt className={`text-[12px] ${booked ? "" : "text-body"}`}>Inspection</dt>
-                <dd className="mt-0.5 text-[15px] font-semibold">{booked ? lead.slot : stage === 3 ? "Offering times" : "Not set"}</dd>
+                <dd className="text-[15px] font-semibold sm:mt-0.5">{booked ? lead.slot : stage === 3 ? "Offering times" : "Not set"}</dd>
               </div>
             </dl>
           </div>
