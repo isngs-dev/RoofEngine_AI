@@ -27,7 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body suppressHydrationWarning>
         {/* Scroll reveals start hidden; without JavaScript everything must still be readable. */}
         <noscript>
-          <style>{"[data-reveal],.arrive{opacity:1!important;transform:none!important;translate:none!important}"}</style>
+          <style>{".arrive{opacity:1!important;transform:none!important;translate:none!important}"}</style>
         </noscript>
         <a href="#main" className="fixed top-3 left-3 z-[60] -translate-y-24 rounded-lg bg-navy px-5 py-3 font-semibold text-white focus:translate-y-0">
           Skip to content

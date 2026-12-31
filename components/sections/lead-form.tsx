@@ -230,7 +230,7 @@ export function LeadForm({ children }: { children: ReactNode }) {
                   </button>
                 )}
                 <button type="submit" disabled={isSubmitting} className="btn flex-1">
-                  {step < LAST ? "Continue" : isSubmitting ? "Sending" : "Get My Free Growth Plan"}
+                  {step < LAST ? "Continue" : isSubmitting ? "Sending" : "Get Your Free Demo"}
                   {isSubmitting ? <LoaderCircle className="size-[1.125rem] animate-spin" aria-hidden /> : <ArrowRight className="size-[1.125rem]" strokeWidth={2.25} aria-hidden />}
                 </button>
               </div>

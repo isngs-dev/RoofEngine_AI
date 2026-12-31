@@ -17,7 +17,6 @@ export const site = {
 
 export const nav = [
   { label: "How It Works", href: "/#how-it-works" },
-  { label: "Why Roof Engine", href: "/#why-roof-engine" },
 ];
 
 export const FORM_HREF = "/#growth-plan";

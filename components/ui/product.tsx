@@ -69,11 +69,6 @@ export const leads: SampleLead[] = [
   },
 ];
 
-/** Keeps "Follow-Up" on one line in narrow headings. */
-export function KeepTogether({ children }: { children: string }) {
-  return children.split(/(\S+-\S+)/).map((part, i) => (i % 2 ? <span key={i} className="whitespace-nowrap">{part}</span> : part));
-}
-
 /** A picture made of interface parts. Assistive tech gets `label` instead of the sample data. */
 export function Mock({ label, children, className = "" }: { label: string; children: ReactNode; className?: string }) {
   return (

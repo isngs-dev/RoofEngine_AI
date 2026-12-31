@@ -7,7 +7,7 @@ import { Cta } from "./ui/cta";
 import { Logo } from "./ui/logo";
 import { ease } from "./ui/motion";
 
-const CTA_LABEL = "Get My Free Growth Plan";
+const CTA_LABEL = "Get Your Free Demo";
 
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
