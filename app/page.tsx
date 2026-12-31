@@ -6,7 +6,6 @@ import { GrowthPlan } from "@/components/sections/growth-plan";
 import { Hero } from "@/components/sections/hero";
 import { Problem } from "@/components/sections/problem";
 import { Product } from "@/components/sections/product";
-import { Transformation } from "@/components/sections/transformation";
 import { Workflow } from "@/components/sections/workflow";
 import { site } from "@/lib/site";
 
@@ -43,7 +42,6 @@ export default function Home() {
       <Product />
       <Workflow />
       <Difference />
-      <Transformation />
       <GrowthPlan />
       <Faq />
       <FinalCta />
