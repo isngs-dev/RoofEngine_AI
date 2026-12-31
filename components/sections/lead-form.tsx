@@ -2,10 +2,10 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence, m } from "framer-motion";
-import { ArrowRight, Check, CircleAlert, LoaderCircle } from "lucide-react";
+import { ArrowRight, CalendarCheck, Check, CircleAlert, LoaderCircle, Megaphone, MessagesSquare, PanelTop, Send } from "lucide-react";
 import Link from "next/link";
 import { type InputHTMLAttributes, type ReactNode, useEffect, useRef, useState } from "react";
-import { type FieldErrors, type FieldPath, useForm, type UseFormRegisterReturn } from "react-hook-form";
+import { type Control, type FieldErrors, type FieldPath, useForm, type UseFormRegisterReturn, useWatch } from "react-hook-form";
 import { track, trackLead } from "@/lib/analytics";
 import { type Lead, LEAD_SOURCES, LEAD_VOLUMES, type LeadInput, leadSchema } from "@/lib/lead";
 import { ease } from "../ui/motion";
@@ -36,6 +36,7 @@ export function LeadForm({ children }: { children: ReactNode }) {
   const sending = useRef(false);
 
   const {
+    control,
     register,
     handleSubmit,
     trigger,
@@ -111,7 +112,10 @@ export function LeadForm({ children }: { children: ReactNode }) {
 
   return (
     <div className="shell grid gap-9 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 xl:gap-20">
-      <div className="lg:sticky lg:top-28 lg:self-start">{children}</div>
+      <div className="lg:sticky lg:top-28 lg:self-start">
+        {children}
+        <PlanCard control={control} />
+      </div>
 
       <div className="relative overflow-hidden rounded-2xl bg-white text-navy shadow-float max-sm:-mx-2 lg:min-h-[39rem]">
         {/* One segment per step. */}
@@ -245,6 +249,40 @@ export function LeadForm({ children }: { children: ReactNode }) {
         )}
         </div>
       </div>
+    </div>
+  );
+}
+
+const planParts = [
+  { icon: Megaphone, name: "Advertising", text: "Google and Meta campaigns" },
+  { icon: PanelTop, name: "Landing page", text: "Turning clicks into inquiries" },
+  { icon: MessagesSquare, name: "AI Sales Assistant", text: "Replies and project details" },
+  { icon: Send, name: "Automated follow-ups", text: "Texts and emails on schedule" },
+  { icon: CalendarCheck, name: "Inspection scheduling", text: "Straight to your calendar" },
+];
+
+/** Fills in with the visitor's own answers. Desktop only: on phones it would push the form down. */
+function PlanCard({ control }: { control: Control<Draft, unknown, Lead> }) {
+  const [company, area] = useWatch({ control, name: ["company", "serviceArea"] });
+  return (
+    <div className="mt-9 hidden max-w-md rounded-2xl bg-navy p-6 text-white shadow-float lg:block">
+      <h3 className="text-[13px] font-medium text-sky">What your growth plan covers</h3>
+      <p className="mt-1.5 truncate text-[1.25rem] leading-snug font-semibold tracking-tight">{company.trim() || "Your roofing company"}</p>
+      <p className="truncate text-[14px] text-white/80">{area.trim() || "Your service area"}</p>
+      <ul className="mt-5 border-t border-white/15 pt-5">
+        {planParts.map(({ icon: Icon, name, text }) => (
+          <li key={name} className="group relative flex items-center gap-3.5 pb-4 last:pb-0">
+            <span aria-hidden className="absolute top-9 bottom-0 left-[1.0625rem] w-0.5 bg-white/20 group-last:hidden" />
+            <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-action">
+              <Icon className="size-4" strokeWidth={2} />
+            </span>
+            <span className="min-w-0 leading-snug">
+              <span className="block text-[15px] font-semibold">{name}</span>
+              <span className="block text-[13px] text-white/80">{text}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
