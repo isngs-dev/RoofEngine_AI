@@ -107,12 +107,12 @@ export function Avatar({ name, className = "size-8 text-[12px]" }: { name: strin
   );
 }
 
-const tones = { alert: "bg-orange-soft text-navy ring-1 ring-orange/40 ring-inset", busy: "bg-white text-body ring-1 ring-line ring-inset", done: "bg-navy text-white", lost: "bg-line text-body" };
+const tones = { alert: "bg-orange-soft text-navy ring-1 ring-orange/40 ring-inset", busy: "bg-white text-body ring-1 ring-line ring-inset", done: "bg-navy text-white" };
 export type Tone = keyof typeof tones;
 export function Pill({ tone, children, className = "" }: { tone: Tone; children: ReactNode; className?: string }) {
   return (
     <span className={`inline-flex min-w-0 items-center gap-1.5 rounded-md px-2 py-1 text-[12px] leading-none font-medium transition-colors duration-300 ${tones[tone]} ${className}`}>
-      <span aria-hidden className={`size-1.5 shrink-0 rounded-full ${{ alert: "bg-orange", busy: "bg-sky", done: "bg-sky", lost: "bg-edge" }[tone]}`} />
+      <span aria-hidden className={`size-1.5 shrink-0 rounded-full ${{ alert: "bg-orange", busy: "bg-sky", done: "bg-sky" }[tone]}`} />
       <span className="truncate">{children}</span>
     </span>
   );

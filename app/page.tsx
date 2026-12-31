@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { GrowthPlan } from "@/components/sections/growth-plan";
 import { Hero } from "@/components/sections/hero";
-import { Problem } from "@/components/sections/problem";
 import { Product } from "@/components/sections/product";
 import { Workflow } from "@/components/sections/workflow";
 import { site } from "@/lib/site";
@@ -34,7 +33,6 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <Hero />
       {/* No Suspense here: React streams large boundaries as hidden HTML, which breaks /#section links and no-JS reading. */}
-      <Problem />
       <Product />
       <Workflow />
       <GrowthPlan />
